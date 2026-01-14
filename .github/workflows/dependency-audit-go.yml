@@ -1,0 +1,104 @@
+name: Dependency Audit - Go
+
+# This workflow audits Go dependencies for security vulnerabilities and outdated packages
+# Uncomment when you have a Go project with go.mod
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # Weekly on Monday at midnight UTC
+  pull_request:
+    branches: [main, master, develop]
+    paths:
+      - 'go.mod'
+      - 'go.sum'
+  push:
+    branches: [main, master]
+    paths:
+      - 'go.mod'
+      - 'go.sum'
+  workflow_dispatch:  # Allow manual trigger
+
+jobs:
+  audit-dependencies:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.21'
+          cache: true
+
+      - name: Download dependencies
+        run: go mod download
+
+      - name: Verify dependencies
+        run: |
+          echo "::group::Verify go.mod and go.sum"
+          go mod verify
+          echo "::endgroup::"
+
+      - name: Run govulncheck (Official Go vulnerability scanner)
+        run: |
+          echo "::group::Go Vulnerability Check"
+          go install golang.org/x/vuln/cmd/govulncheck@latest
+          govulncheck ./... || {
+            echo "::error::Vulnerabilities found in Go dependencies"
+            exit 1
+          }
+          echo "::endgroup::"
+
+      - name: Check for outdated dependencies
+        run: |
+          echo "::group::Outdated Dependencies"
+          go list -u -m all || true
+          echo "::endgroup::"
+
+      - name: Analyze dependency graph
+        run: |
+          echo "::group::Dependency Graph"
+          go mod graph | head -50
+          echo "::endgroup::"
+
+      - name: Check for unused dependencies
+        run: |
+          echo "::group::Unused Dependencies"
+          go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
+          golangci-lint run --disable-all --enable=unused || true
+          echo "::endgroup::"
+
+      - name: License compliance check
+        run: |
+          echo "::group::License Compliance"
+          go install github.com/google/go-licenses@latest
+          go-licenses report ./... --template=licenses.tpl 2>/dev/null || {
+            echo "Generating license report..."
+            go-licenses csv ./... || true
+          }
+          echo "::endgroup::"
+
+      - name: Check module tidy
+        run: |
+          echo "::group::Module Tidy Check"
+          go mod tidy
+          git diff --exit-code go.mod go.sum || {
+            echo "::warning::go.mod or go.sum is not tidy. Run 'go mod tidy'"
+            exit 1
+          }
+          echo "::endgroup::"
+
+  dependency-review:
+    runs-on: ubuntu-latest
+    if: github.event_name == 'pull_request'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Dependency Review
+        uses: actions/dependency-review-action@v4
+        with:
+          fail-on-severity: moderate

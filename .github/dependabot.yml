@@ -1,0 +1,163 @@
+# Dependabot configuration for automated dependency updates
+# See: https://docs.github.com/en/code-security/dependabot/dependabot-version-updates/configuration-options-for-the-dependabot.yml-file
+
+version: 2
+updates:
+  # GitHub Actions - Always monitor workflow dependencies
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+      day: "monday"
+    open-pull-requests-limit: 5
+    labels:
+      - "dependencies"
+      - "github-actions"
+    commit-message:
+      prefix: "chore"
+      include: "scope"
+
+  # Node.js (npm) - Uncomment when you have package.json
+  # - package-ecosystem: "npm"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   versioning-strategy: increase
+  #   labels:
+  #     - "dependencies"
+  #     - "javascript"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+  #   groups:
+  #     # Group dev dependencies together
+  #     dev-dependencies:
+  #       dependency-type: "development"
+  #       update-types:
+  #         - "minor"
+  #         - "patch"
+  #     # Group production dependencies by type
+  #     production-dependencies:
+  #       dependency-type: "production"
+  #       update-types:
+  #         - "patch"
+
+  # Python (pip) - Uncomment when you have requirements.txt
+  # - package-ecosystem: "pip"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "python"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+  # Go modules - Uncomment when you have go.mod
+  # - package-ecosystem: "gomod"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "go"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+  # Docker - Uncomment when you have Dockerfile
+  # - package-ecosystem: "docker"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 5
+  #   labels:
+  #     - "dependencies"
+  #     - "docker"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+  # Composer (PHP) - Uncomment when you have composer.json
+  # - package-ecosystem: "composer"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "php"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+  # Bundler (Ruby) - Uncomment when you have Gemfile
+  # - package-ecosystem: "bundler"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "ruby"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+  # Cargo (Rust) - Uncomment when you have Cargo.toml
+  # - package-ecosystem: "cargo"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "rust"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+  # Gradle (Java/Kotlin) - Uncomment when you have build.gradle
+  # - package-ecosystem: "gradle"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "java"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+  # Maven (Java/Kotlin) - Uncomment when you have pom.xml
+  # - package-ecosystem: "maven"
+  #   directory: "/"
+  #   schedule:
+  #     interval: "weekly"
+  #     day: "monday"
+  #   open-pull-requests-limit: 10
+  #   labels:
+  #     - "dependencies"
+  #     - "java"
+  #   commit-message:
+  #     prefix: "chore"
+  #     include: "scope"
+
+# Notes:
+# - Dependabot will automatically create PRs for security updates regardless of schedule
+# - You can customize the schedule, labels, and PR limits as needed
+# - Consider using groups to batch related updates together
+# - Test updates in a staging environment before merging to production
